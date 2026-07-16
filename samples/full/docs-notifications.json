@@ -17,6 +17,21 @@
           "timestamp": "2017-04-10T08:33:53Z",
           "$source": "nmea1.II"
         },
+        "received": {
+          "warn": {
+            "dsc-3f9a1b2c": {
+              "value": {
+                "method": [
+                  "visual"
+                ],
+                "state": "warn",
+                "message": "PAN PAN relayed by MMSI 211234567: vessel adrift"
+              },
+              "timestamp": "2017-04-10T08:34:10Z",
+              "$source": "dsc.VHF1"
+            }
+          }
+        },
         "navigation": {
           "gnss": {
             "value": {

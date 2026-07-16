@@ -37,6 +37,26 @@
           "value": null
         }
       ]
+    },
+    {
+      "source": {
+        "label": "dsc.VHF1",
+        "type": "NMEA0183",
+        "sentence": "DSC"
+      },
+      "timestamp": "2017-08-15T16:00:05.300Z",
+      "values": [
+        {
+          "path": "notifications.received.warn.dsc-3f9a1b2c",
+          "value": {
+            "message": "PAN PAN relayed by MMSI 211234567: vessel adrift",
+            "state": "warn",
+            "method": [
+              "visual"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

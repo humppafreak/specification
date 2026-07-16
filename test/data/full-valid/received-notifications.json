@@ -1,0 +1,35 @@
+{
+  "vessels": {
+    "urn:mrn:signalk:uuid:c0d79334-4e25-4245-8892-54e8ccc8021d": {
+      "uuid": "urn:mrn:signalk:uuid:c0d79334-4e25-4245-8892-54e8ccc8021d",
+      "notifications": {
+        "received": {
+          "warn": {
+            "dsc-3f9a1b2c": {
+              "value": {
+                "method": ["visual"],
+                "state": "warn",
+                "message": "PAN PAN relayed by MMSI 211234567: vessel adrift"
+              },
+              "timestamp": "2017-04-10T08:33:53Z",
+              "$source": "dsc.VHF1"
+            }
+          },
+          "alarm": {
+            "ais-9c21f7ab": {
+              "value": {
+                "method": ["visual", "sound"],
+                "state": "alarm",
+                "message": "MAYDAY relayed by MMSI 211234567"
+              },
+              "timestamp": "2017-04-10T08:34:10Z",
+              "$source": "ais.n2k"
+            }
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0.0",
+  "self": "urn:mrn:signalk:uuid:c0d79334-4e25-4245-8892-54e8ccc8021d"
+}

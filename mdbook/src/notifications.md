@@ -182,6 +182,93 @@ To clear the alarm condition, send:
 }
 ```
 [<]: #
+
+## Notifications Received From Other Vessels
+
+A notification that concerns another vessel's own state (e.g. an AIS
+target's anchor alarm, or its own MOB) is raised in that vessel's own
+context, under `vessels.<context>.notifications.*`, exactly as described
+above.
+
+Separately, a device or plugin may become aware of a notification *about*
+another vessel by receiving it over some transport - DSC, AIS binary
+messages, a mesh radio network, etc. - rather than by observing that
+vessel's own Signal K data. Since this was not raised by monitoring a local
+value or zone, and does not belong to the sending vessel's own Signal K
+tree, it is recorded on the *own* vessel instead, under the well-known
+`received` branch:
+
+```
+vessels.self.notifications.received.<severity>.<key>
+```
+
+* `<severity>` must be one of the notification states (`nominal`, `normal`,
+  `alert`, `warn`, `alarm`, `emergency`) - the same state the notification
+  itself carries. This lets a client subscribe to, filter, or display
+  received notifications by severity without inspecting each one's `value`.
+* `<key>` is an implementation-defined identifier used to disambiguate
+  multiple concurrent received notifications of the same severity - for
+  example `<transport>-<uuid>`, so a consumer can tell which radio or
+  network a given notification came in on. `<key>` is not itself a
+  well-known name, and its exact form is left to implementations.
+* `received` is itself a reserved, well-known name (like `mob` or `fire`
+  above) and must not be reused as an arbitrary notification path.
+
+For example, a VHF radio receiving a DSC PAN PAN (urgency) relay from MMSI
+211234567 might raise:
+
+```json
+{
+  "context": "vessels.self",
+  "updates": [
+    {
+      "source": { "label": "dsc.VHF1", "type": "NMEA0183", "sentence": "DSC" },
+      "timestamp": "2017-08-15T16:00:05.300Z",
+      "values": [
+        {
+          "path": "notifications.received.warn.dsc-3f9a1b2c",
+          "value": {
+            "message": "PAN PAN relayed by MMSI 211234567: vessel adrift",
+            "state": "warn",
+            "method": ["visual"]
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+The resulting tree:
+
+```json
+{
+  "notifications": {
+    "received": {
+      "warn": {
+        "dsc-3f9a1b2c": {
+          "value": {
+            "method": ["visual"],
+            "state": "warn",
+            "message": "PAN PAN relayed by MMSI 211234567: vessel adrift"
+          },
+          "timestamp": "2017-08-15T16:00:05.300Z",
+          "$source": "dsc.VHF1"
+        }
+      }
+    }
+  }
+}
+```
+
+A separate plugin or process monitoring `vessels.*.notifications.*` may
+choose to mirror a received notification back into the originating vessel's
+own context (`vessels.<mmsi>.notifications.<nature>`) in addition to
+`received.*`, or a plugin implementing the transport directly (e.g. a DSC
+receiver) may write to both in one step; either approach is a matter of
+implementation and both are compatible with the `received` structure above.
+
+
 ## Multiple cases of the same alarm
 
 Should multiple cases of the same alarm occur (eg a gps loses signal, then a second gps loses signal) the alarms are

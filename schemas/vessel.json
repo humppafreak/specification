@@ -207,10 +207,22 @@
         "abandon": {
           "description": "Abandon ship",
           "$ref": "groups/notifications.json#/definitions/notification"
+        },
+        "received": {
+          "type": "object",
+          "title": "received",
+          "description": "Notifications received from another vessel by any transport (e.g. DSC, AIS, Meshtastic), forwarded into vessels.self.notifications.received.<severity>.<key> using the notification's own severity state as the branch key. <key> is an implementation-defined identifier (e.g. <transport>-<uuid>) used to disambiguate concurrent messages of the same severity; it is not itself a well-known name.",
+          "patternProperties": {
+            "^(nominal|normal|alert|warn|alarm|emergency)$": {
+              "description": "Notifications received at this severity level (matching the notification's own state), keyed by an implementation-defined identifier",
+              "$ref": "groups/notifications.json#/definitions/notificationBranch"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "patternProperties": {
-        "(^((?!^mob$|^fire$|^sinking$|^flooding$|^collision$|^grounding$|^listing$|^adrift$|^piracy$|^abandon$)[A-Za-z0-9-])+$)": {
+        "(^((?!^mob$|^fire$|^sinking$|^flooding$|^collision$|^grounding$|^listing$|^adrift$|^piracy$|^abandon$|^received$)[A-Za-z0-9-])+$)": {
           "description": "This regex pattern is used for validation of the path of the alarm",
           "oneOf": [
             {

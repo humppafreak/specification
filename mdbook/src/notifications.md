@@ -355,17 +355,94 @@ but are intentionally **not** part of this patch:
   convention - a recommended (not required) form for `<key>` is
   `<transport>-<uuid>`, e.g. `dsc-3f9a1b2c`, so a consumer can parse out the
   transport if it needs to without `<key>` itself being a well-known name.
-* **Mirroring distress messages into `vessels.sar.*`.** DSC distress callers
-  are sometimes mirrored under `sar.<mmsi>` rather than `vessels.<mmsi>` so
-  clients render them as search-and-rescue targets rather than ordinary AIS
-  contacts. This is a real pattern in use, but the `sar` tree is rarely
-  populated in practice, and this patch does not change `schemas/sar.json`
-  or require this mirroring.
 * **MOB back-compatibility.** Existing plugins that key specifically off
   `notifications.mob.*` will keep working unaffected by any of the above -
   nothing here changes the top-level `mob` path. An implementation adding
   `distress.mob` support alongside an existing flat `mob` alarm should keep
   emitting both until consumers have had a chance to migrate.
+
+Mirroring distress messages into the `sar` tree (see below) was also raised
+alongside this proposal, but unlike the two items above it's now covered.
+
+## Mirroring Notifications Into the SAR Tree
+
+Some clients (e.g. Freeboard-SK) render entries under the root-level `sar`
+tree as search-and-rescue targets, distinctly from ordinary AIS vessel
+targets under `vessels`. A plugin that detects a distress-priority
+notification concerning something other than the receiving boat itself -
+for example a DSC mayday relay - may choose to mirror it into `sar` instead
+of, or in addition to, the source `vessels.<context>` entry, so it renders
+that way.
+
+`schemas/sar.json` shares the same well-known notifications definition as
+`vessels.<context>.notifications` (`distress`/`urgency`/`safety`/`received`,
+plus the original `mob`/`fire`/etc.), so everything described above in this
+document applies identically under `sar.<key>.notifications.*`.
+
+There is a real constraint on `<key>` and on `sar.<key>.mmsi`, though: the
+`sar` wrapper only accepts identifiers in the SAR MMSI range (MMSIs matching
+`^97[0-9]{7}$`, used for AIS-SART/MOB/EPIRB-type transponders), a Signal K
+uuid, or a URL - see `schemas/signalk.json`'s `sar` property and
+`definitions.json`'s `sarMmsi`. This is fine for a beacon that already has
+its own SAR-range MMSI:
+
+```json
+{
+  "sar": {
+    "urn:mrn:imo:mmsi:972055000": {
+      "mmsi": "972055000",
+      "notifications": {
+        "distress": {
+          "mob": {
+            "value": {
+              "method": ["sound", "visual"],
+              "state": "alarm",
+              "message": "AIS-MOB beacon activated"
+            },
+            "timestamp": "2017-01-23T14:24:17Z",
+            "$source": "ais.n2k"
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+But an ordinary vessel's own MMSI (a mayday relay from a normal AIS target,
+for instance) will almost never be in the SAR range, so it can't be used
+directly as the `sar` key or in `sar.<key>.mmsi`. To mirror that kind of
+distress call for SAR-style rendering, use a synthesized Signal K uuid
+identifier for the `sar` entry instead:
+
+```json
+{
+  "sar": {
+    "urn:mrn:signalk:uuid:b7590868-1d62-47d9-989c-32321b349fb9": {
+      "uuid": "urn:mrn:signalk:uuid:b7590868-1d62-47d9-989c-32321b349fb9",
+      "notifications": {
+        "distress": {
+          "value": {
+            "method": ["visual", "sound"],
+            "state": "alarm",
+            "message": "MAYDAY relayed from a vessel outside the SAR MMSI range; mirrored here under a synthesized uuid identifier for SAR-target rendering"
+          },
+          "timestamp": "2017-04-10T08:34:20Z",
+          "$source": "dsc.VHF1"
+        }
+      }
+    }
+  }
+}
+```
+
+Associating that mirrored `sar` entry back with the vessel it actually came
+from (e.g. its real MMSI) is left to implementations - for example in the
+notification's own `message` text, as above - since neither `sar.json` nor
+this patch defines a dedicated cross-reference field for it. This mirroring
+is entirely optional: a plugin can just as validly leave the notification
+where it originated (`vessels.<context>.notifications.distress`, from the
+previous section) and never touch `sar` at all.
 
 
 ## Multiple cases of the same alarm

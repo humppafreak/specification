@@ -1,0 +1,36 @@
+{
+  "sar": {
+    "urn:mrn:imo:mmsi:972055000": {
+      "mmsi": "972055000",
+      "notifications": {
+        "distress": {
+          "mob": {
+            "value": {
+              "method": ["sound", "visual"],
+              "state": "alarm",
+              "message": "AIS-MOB beacon activated"
+            },
+            "timestamp": "2017-01-23T14:24:17Z",
+            "$source": "ais.n2k"
+          }
+        }
+      }
+    },
+    "urn:mrn:signalk:uuid:b7590868-1d62-47d9-989c-32321b349fb9": {
+      "uuid": "urn:mrn:signalk:uuid:b7590868-1d62-47d9-989c-32321b349fb9",
+      "notifications": {
+        "distress": {
+          "value": {
+            "method": ["visual", "sound"],
+            "state": "alarm",
+            "message": "MAYDAY relayed from a vessel outside the SAR MMSI range; mirrored here under a synthesized uuid identifier for SAR-target rendering"
+          },
+          "timestamp": "2017-04-10T08:34:20Z",
+          "$source": "dsc.VHF1"
+        }
+      }
+    }
+  },
+  "version": "1.0.0",
+  "self": "urn:mrn:signalk:uuid:c0d79334-4e25-4245-8892-54e8ccc8021d"
+}

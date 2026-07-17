@@ -110,6 +110,9 @@ Some alarms are especially important, eg MOB. This is a list of keys for special
  * `..notifications.adrift.*`
  * `..notifications.piracy.*`
  * `..notifications.abandon.*`
+ * `..notifications.distress.*` (ITU mayday-equivalent priority)
+ * `..notifications.urgency.*` (ITU pan-pan-equivalent priority)
+ * `..notifications.safety.*` (ITU securite-equivalent priority)
 
 An example to send an MOB alarm from an N2K source, the gateway would convert and send something like:
 
@@ -267,6 +270,102 @@ own context (`vessels.<mmsi>.notifications.<nature>`) in addition to
 `received.*`, or a plugin implementing the transport directly (e.g. a DSC
 receiver) may write to both in one step; either approach is a matter of
 implementation and both are compatible with the `received` structure above.
+
+## ITU Priority Categories (Distress, Urgency, Safety)
+
+Marine radio distinguishes three priority categories for distress and safety
+traffic: **mayday** (distress), **pan-pan** (urgency), and **securite**
+(safety) - in descending order of priority. `distress`, `urgency`, and
+`safety` are well-known notification names (alongside `mob`, `fire`, etc.)
+that let a notification be tagged with which of these three categories it
+belongs to, independent of - and in addition to - the `state` it's raised
+with.
+
+Like `mob` and the other well-known names, `distress`/`urgency`/`safety` can
+be raised directly as a notification. Unlike them, they can *also* be used
+as a branch, nested by a more specific nature, to preserve what kind of
+emergency this is without losing the priority category - for example
+`distress.mob` (a mayday-priority call that is specifically a man
+overboard) versus a plain `distress` (a mayday-priority call whose nature
+isn't further specified). This nesting reuses the same well-known names
+(`mob`, `sinking`, etc.) available at the top level of `notifications` -
+`vessels.<context>.notifications.distress.mob` and
+`vessels.<context>.notifications.mob` are deliberately distinct paths: the
+first says "this vessel is the subject of a mayday-priority MOB call", the
+second says "this vessel currently has an active MOB alarm", and a given
+situation may raise one, the other, or both depending on how it was
+detected.
+
+### Recommended severity mapping
+
+There's no strict schema-level requirement tying a category to a specific
+`state`, but implementations should follow this mapping so that consumers
+can rely on it as a convention:
+
+| ITU category | Signal K category | Recommended `state` |
+|---|---|---|
+| Mayday | `distress` | `alarm` |
+| Pan-pan | `urgency` | `warn` |
+| Securite | `safety` | `alert` |
+
+### Example: a distress relay from another vessel
+
+Continuing the [Notifications Received From Other Vessels](#notifications-received-from-other-vessels)
+example above: a VHF radio receives a DSC urgency (pan-pan) call from MMSI
+211234567. Since this concerns *that* vessel's own state, it's raised in
+its own context first:
+
+```json
+{
+  "context": "vessels.urn:mrn:imo:mmsi:211234567",
+  "updates": [
+    {
+      "source": { "label": "dsc.VHF1", "type": "NMEA0183", "sentence": "DSC" },
+      "timestamp": "2017-08-15T16:00:05.100Z",
+      "values": [
+        {
+          "path": "notifications.urgency",
+          "value": {
+            "message": "PAN PAN: vessel adrift",
+            "state": "warn",
+            "method": ["visual"]
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+A plugin monitoring `vessels.*.notifications.*` for exactly this kind of
+message then forwards it into the own vessel's `received` tree, as shown in
+the previous section - the two features work together, but are independent:
+`distress`/`urgency`/`safety` says what *kind* of priority call this is, at
+its source; `received.<severity>.*` says that *we* picked it up and are
+recording it in our own tree, keyed by the state it carries.
+
+### Related, not yet settled
+
+A couple of ideas came up alongside this proposal that are worth recording
+but are intentionally **not** part of this patch:
+
+* **A `<transport>` sub-key in `received`.** Consumers may want to know not
+  just the severity but which radio/network a received notification came in
+  on. The `received.<severity>.<key>` structure already supports this as a
+  convention - a recommended (not required) form for `<key>` is
+  `<transport>-<uuid>`, e.g. `dsc-3f9a1b2c`, so a consumer can parse out the
+  transport if it needs to without `<key>` itself being a well-known name.
+* **Mirroring distress messages into `vessels.sar.*`.** DSC distress callers
+  are sometimes mirrored under `sar.<mmsi>` rather than `vessels.<mmsi>` so
+  clients render them as search-and-rescue targets rather than ordinary AIS
+  contacts. This is a real pattern in use, but the `sar` tree is rarely
+  populated in practice, and this patch does not change `schemas/sar.json`
+  or require this mirroring.
+* **MOB back-compatibility.** Existing plugins that key specifically off
+  `notifications.mob.*` will keep working unaffected by any of the above -
+  nothing here changes the top-level `mob` path. An implementation adding
+  `distress.mob` support alongside an existing flat `mob` alarm should keep
+  emitting both until consumers have had a chance to migrate.
 
 
 ## Multiple cases of the same alarm

@@ -43,12 +43,122 @@
     "notificationBranch": {
       "type": "object",
       "patternProperties": {
-        "(^((?!^mob$|^fire$|^sinking$|^flooding$|^collision$|^grounding$|^listing$|^adrift$|^piracy$|^abandon$|^received$)[A-Za-z0-9-])+$)": {
+        "(^((?!^mob$|^fire$|^sinking$|^flooding$|^collision$|^grounding$|^listing$|^adrift$|^piracy$|^abandon$|^distress$|^urgency$|^safety$|^received$)[A-Za-z0-9-])+$)": {
           "description": "This regex pattern is used for validation of the path of the alarm",
           "oneOf": [
             {
               "$ref": "#/definitions/notificationBranch",
               "example": "engine"
+            },
+            {
+              "$ref": "#/definitions/notification"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "notificationsGroup": {
+      "type": "object",
+      "title": "notifications",
+      "description": "Notifications currently raised. Major categories have well-defined names, but the tree can be extended by any hierarchical structure. This is the same shape used for vessels.<context>.notifications, and recursively for the contents of distress/urgency/safety, so a well-known nature (e.g. mob) can be nested under an ITU priority category (e.g. distress.mob) without colliding with the top-level vessels.<context>.notifications.mob path, which remains a distinct, independently-meaningful node.",
+      "properties": {
+        "mob": {
+          "description": "Man overboard",
+          "$ref": "#/definitions/notification"
+        },
+        "fire": {
+          "description": "Fire onboard",
+          "$ref": "#/definitions/notification"
+        },
+        "sinking": {
+          "description": "Vessel is sinking",
+          "$ref": "#/definitions/notification"
+        },
+        "flooding": {
+          "description": "Vessel is flooding",
+          "$ref": "#/definitions/notification"
+        },
+        "collision": {
+          "description": "In collision with another vessel or object",
+          "$ref": "#/definitions/notification"
+        },
+        "grounding": {
+          "description": "Vessel grounding",
+          "$ref": "#/definitions/notification"
+        },
+        "listing": {
+          "description": "Vessel is listing",
+          "$ref": "#/definitions/notification"
+        },
+        "adrift": {
+          "description": "Vessel is adrift",
+          "$ref": "#/definitions/notification"
+        },
+        "piracy": {
+          "description": "Under attack or danger from pirates",
+          "$ref": "#/definitions/notification"
+        },
+        "abandon": {
+          "description": "Abandon ship",
+          "$ref": "#/definitions/notification"
+        },
+        "distress": {
+          "description": "Distress-priority notification (ITU mayday-equivalent). By convention its state is 'alarm'. May be a notification directly, or - to preserve what specific kind of emergency this is - a branch nested by nature, e.g. distress.mob, distress.sinking.",
+          "oneOf": [
+            {
+              "$ref": "#/definitions/notificationsGroup",
+              "example": "mob"
+            },
+            {
+              "$ref": "#/definitions/notification"
+            }
+          ]
+        },
+        "urgency": {
+          "description": "Urgency-priority notification (ITU pan-pan-equivalent). By convention its state is 'warn'. May be a notification directly, or a branch nested by nature, same as distress.",
+          "oneOf": [
+            {
+              "$ref": "#/definitions/notificationsGroup",
+              "example": "adrift"
+            },
+            {
+              "$ref": "#/definitions/notification"
+            }
+          ]
+        },
+        "safety": {
+          "description": "Safety-priority notification (ITU securite-equivalent, e.g. a coastal station's notice to mariners or weather broadcast). By convention its state is 'alert'. May be a notification directly, or a branch nested by nature, same as distress.",
+          "oneOf": [
+            {
+              "$ref": "#/definitions/notificationsGroup",
+              "example": "navigation"
+            },
+            {
+              "$ref": "#/definitions/notification"
+            }
+          ]
+        },
+        "received": {
+          "type": "object",
+          "title": "received",
+          "description": "Notifications received from another vessel by any transport (e.g. DSC, AIS, Meshtastic), forwarded into vessels.self.notifications.received.<severity>.<key> using the notification's own severity state as the branch key. <key> is an implementation-defined identifier (e.g. <transport>-<uuid>) used to disambiguate concurrent messages of the same severity; it is not itself a well-known name.",
+          "patternProperties": {
+            "^(nominal|normal|alert|warn|alarm|emergency)$": {
+              "description": "Notifications received at this severity level (matching the notification's own state), keyed by an implementation-defined identifier",
+              "$ref": "#/definitions/notificationBranch"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "patternProperties": {
+        "(^((?!^mob$|^fire$|^sinking$|^flooding$|^collision$|^grounding$|^listing$|^adrift$|^piracy$|^abandon$|^distress$|^urgency$|^safety$|^received$)[A-Za-z0-9-])+$)": {
+          "description": "This regex pattern is used for validation of the path of the alarm",
+          "oneOf": [
+            {
+              "$ref": "#/definitions/notificationBranch",
+              "example": "propulsion"
             },
             {
               "$ref": "#/definitions/notification"

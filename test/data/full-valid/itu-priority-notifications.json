@@ -1,0 +1,45 @@
+{
+  "vessels": {
+    "urn:mrn:imo:mmsi:211234567": {
+      "mmsi": "211234567",
+      "notifications": {
+        "urgency": {
+          "value": {
+            "method": ["visual"],
+            "state": "warn",
+            "message": "PAN PAN: vessel adrift"
+          },
+          "timestamp": "2017-04-10T08:33:53Z",
+          "$source": "dsc.VHF1"
+        }
+      }
+    },
+    "urn:mrn:signalk:uuid:c0d79334-4e25-4245-8892-54e8ccc8021d": {
+      "uuid": "urn:mrn:signalk:uuid:c0d79334-4e25-4245-8892-54e8ccc8021d",
+      "notifications": {
+        "distress": {
+          "mob": {
+            "value": {
+              "method": ["visual", "sound"],
+              "state": "alarm",
+              "message": "Man overboard"
+            },
+            "timestamp": "2017-04-10T08:35:00Z",
+            "$source": "ble.presence"
+          }
+        },
+        "safety": {
+          "value": {
+            "method": ["visual"],
+            "state": "alert",
+            "message": "Securite: notice to mariners"
+          },
+          "timestamp": "2017-04-10T08:36:00Z",
+          "$source": "dsc.VHF1"
+        }
+      }
+    }
+  },
+  "version": "1.0.0",
+  "self": "urn:mrn:signalk:uuid:c0d79334-4e25-4245-8892-54e8ccc8021d"
+}

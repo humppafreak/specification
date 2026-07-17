@@ -47,10 +47,10 @@
       "timestamp": "2017-08-15T16:00:05.300Z",
       "values": [
         {
-          "path": "notifications.received.warn.dsc-3f9a1b2c",
+          "path": "notifications.received.alarm.dsc-3f9a1b2c",
           "value": {
             "message": "PAN PAN relayed by MMSI 211234567: vessel adrift",
-            "state": "warn",
+            "state": "alarm",
             "method": [
               "visual"
             ]

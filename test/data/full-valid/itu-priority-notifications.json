@@ -6,7 +6,7 @@
         "urgency": {
           "value": {
             "method": ["visual"],
-            "state": "warn",
+            "state": "alarm",
             "message": "PAN PAN: vessel adrift"
           },
           "timestamp": "2017-04-10T08:33:53Z",
@@ -21,7 +21,7 @@
           "mob": {
             "value": {
               "method": ["visual", "sound"],
-              "state": "alarm",
+              "state": "emergency",
               "message": "Man overboard"
             },
             "timestamp": "2017-04-10T08:35:00Z",
@@ -31,7 +31,7 @@
         "safety": {
           "value": {
             "method": ["visual"],
-            "state": "alert",
+            "state": "warn",
             "message": "Securite: notice to mariners"
           },
           "timestamp": "2017-04-10T08:36:00Z",

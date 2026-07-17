@@ -7,7 +7,7 @@
           "mob": {
             "value": {
               "method": ["sound", "visual"],
-              "state": "alarm",
+              "state": "emergency",
               "message": "AIS-MOB beacon activated"
             },
             "timestamp": "2017-01-23T14:24:17Z",
@@ -22,7 +22,7 @@
         "distress": {
           "value": {
             "method": ["visual", "sound"],
-            "state": "alarm",
+            "state": "emergency",
             "message": "MAYDAY relayed from a vessel outside the SAR MMSI range; mirrored here under a synthesized uuid identifier for SAR-target rendering"
           },
           "timestamp": "2017-04-10T08:34:20Z",

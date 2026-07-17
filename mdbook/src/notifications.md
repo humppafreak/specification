@@ -229,10 +229,10 @@ For example, a VHF radio receiving a DSC PAN PAN (urgency) relay from MMSI
       "timestamp": "2017-08-15T16:00:05.300Z",
       "values": [
         {
-          "path": "notifications.received.warn.dsc-3f9a1b2c",
+          "path": "notifications.received.alarm.dsc-3f9a1b2c",
           "value": {
             "message": "PAN PAN relayed by MMSI 211234567: vessel adrift",
-            "state": "warn",
+            "state": "alarm",
             "method": ["visual"]
           }
         }
@@ -248,11 +248,11 @@ The resulting tree:
 {
   "notifications": {
     "received": {
-      "warn": {
+      "alarm": {
         "dsc-3f9a1b2c": {
           "value": {
             "method": ["visual"],
-            "state": "warn",
+            "state": "alarm",
             "message": "PAN PAN relayed by MMSI 211234567: vessel adrift"
           },
           "timestamp": "2017-08-15T16:00:05.300Z",
@@ -304,9 +304,9 @@ can rely on it as a convention:
 
 | ITU category | Signal K category | Recommended `state` |
 |---|---|---|
-| Mayday | `distress` | `alarm` |
-| Pan-pan | `urgency` | `warn` |
-| Securite | `safety` | `alert` |
+| Mayday | `distress` | `emergency` |
+| Pan-pan | `urgency` | `alarm` |
+| Securite | `safety` | `warn` |
 
 ### Example: a distress relay from another vessel
 
@@ -327,7 +327,7 @@ its own context first:
           "path": "notifications.urgency",
           "value": {
             "message": "PAN PAN: vessel adrift",
-            "state": "warn",
+            "state": "alarm",
             "method": ["visual"]
           }
         }
@@ -396,7 +396,7 @@ its own SAR-range MMSI:
           "mob": {
             "value": {
               "method": ["sound", "visual"],
-              "state": "alarm",
+              "state": "emergency",
               "message": "AIS-MOB beacon activated"
             },
             "timestamp": "2017-01-23T14:24:17Z",
@@ -424,7 +424,7 @@ identifier for the `sar` entry instead:
         "distress": {
           "value": {
             "method": ["visual", "sound"],
-            "state": "alarm",
+            "state": "emergency",
             "message": "MAYDAY relayed from a vessel outside the SAR MMSI range; mirrored here under a synthesized uuid identifier for SAR-target rendering"
           },
           "timestamp": "2017-04-10T08:34:20Z",

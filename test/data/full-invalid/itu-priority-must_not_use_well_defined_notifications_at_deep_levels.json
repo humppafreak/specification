@@ -7,7 +7,7 @@
           "position": {
             "urgency": {
               "method": ["sound"],
-              "state": "warn",
+              "state": "alarm",
               "message": "Misusing the reserved 'urgency' key deep in the tree"
             }
           }

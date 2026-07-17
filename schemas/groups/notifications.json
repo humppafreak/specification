@@ -104,7 +104,7 @@
           "$ref": "#/definitions/notification"
         },
         "distress": {
-          "description": "Distress-priority notification (ITU mayday-equivalent). By convention its state is 'alarm'. May be a notification directly, or - to preserve what specific kind of emergency this is - a branch nested by nature, e.g. distress.mob, distress.sinking.",
+          "description": "Distress-priority notification (ITU mayday-equivalent). By convention its state is 'emergency'. May be a notification directly, or - to preserve what specific kind of emergency this is - a branch nested by nature, e.g. distress.mob, distress.sinking.",
           "oneOf": [
             {
               "$ref": "#/definitions/notificationsGroup",
@@ -116,7 +116,7 @@
           ]
         },
         "urgency": {
-          "description": "Urgency-priority notification (ITU pan-pan-equivalent). By convention its state is 'warn'. May be a notification directly, or a branch nested by nature, same as distress.",
+          "description": "Urgency-priority notification (ITU pan-pan-equivalent). By convention its state is 'alarm'. May be a notification directly, or a branch nested by nature, same as distress.",
           "oneOf": [
             {
               "$ref": "#/definitions/notificationsGroup",
@@ -128,7 +128,7 @@
           ]
         },
         "safety": {
-          "description": "Safety-priority notification (ITU securite-equivalent, e.g. a coastal station's notice to mariners or weather broadcast). By convention its state is 'alert'. May be a notification directly, or a branch nested by nature, same as distress.",
+          "description": "Safety-priority notification (ITU securite-equivalent, e.g. a coastal station's notice to mariners or weather broadcast). By convention its state is 'warn'. May be a notification directly, or a branch nested by nature, same as distress.",
           "oneOf": [
             {
               "$ref": "#/definitions/notificationsGroup",
